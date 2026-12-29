@@ -1,0 +1,647 @@
+\documentclass[reqno,a4paper,11pt]{amsart}
+\addtolength{\hoffset}{-1.3cm}\addtolength{\textwidth}{2.6cm}
+\addtolength{\voffset}{-1.4cm}\addtolength{\textheight}{3cm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amsthm,amssymb,booktabs,hyperref}
+\hypersetup{hidelinks,pdftitle={The minimal harmonic energy of eleven points on the three-sphere. The arguments of the proof}}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Sph}{\mathbb S^3}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\Us}{U^*}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\makeatletter
+\def\lean@parts#1.#2\@nil{\detokenize{#1}\ifx\relax#2\relax\else.\allowbreak\lean@parts#2\@nil\fi}
+\newcommand{\lean}[1]{{\ttfamily\lean@parts#1.\@nil}}
+\makeatother
+\newcommand{\formal}[1]{\par\smallskip\noindent\textit{Formal statement.}\ #1\par\medskip}
+\emergencystretch=2em
+% Numbers that depend on the list of the certificates
+\newcommand{\NN}[1]{#1}
+\newcommand{\NNcert}{\NN{16\,990}}
+\newcommand{\NNcertB}{\NN{2\,863}}
+\newcommand{\NNfirst}{\NN{2\,285}}
+\newcommand{\NNfirstfree}{\NN{1\,580}}
+\newcommand{\NNfirstjoin}{\NN{146}}
+\newcommand{\NNfirstperm}{\NN{0}}
+\newcommand{\NNfirstsrc}{\NN{2\,431}}
+\newcommand{\NNmidjoin}{\NN{3\,575}}
+\newcommand{\NNmidperm}{\NN{368}}
+\newcommand{\NNmidsrc}{\NN{2\,963}}
+\newcommand{\NNroots}{\NN{2\,571}}
+\newcommand{\NNsize}{\NN{222}}
+\newcommand{\NNslab}{\NN{196}}
+\newcommand{\NNsplitjoin}{\NN{190}}
+\newcommand{\NNsplitpar}{\NN{178}}
+\newcommand{\NNsplitperm}{\NN{0}}
+\newcommand{\NNsplitsrc}{\NN{368}}
+\newcommand{\NNvaljoin}{\NN{43\,692}}
+\newcommand{\NNvalperm}{\NN{4\,817}}
+\newcommand{\NNvalsrc}{\NN{11\,406}}
+\begin{document}
+\title[Eleven points on the three-sphere]{The minimal harmonic energy\\of eleven points on the three-sphere\\The arguments of the proof}
+\date{}
+\begin{abstract}
+Five points on a great sphere and three pairs of mirror images form the unique configuration of eleven points on the sphere $\Sph$ with the least harmonic energy. The points have no simple coordinates. We describe the proof that Lean verifies. Bounds for triples of points restrict the inner products of a minimizer and the graph of the pairs with inner product below $-\frac12$. A finite list of boxes contains all remaining configurations. For every box except one a bound with a separate inequality for every triple and every pair of the eleven points shows that the box contains no minimizer. The last box is small, and in it the equations for a critical point have only one solution. We give complete arguments for the steps between the finite checks, say what the finite checks establish, and name the corresponding Lean theorems.
+\end{abstract}
+\maketitle
+
+\section{The configuration and the theorem}\label{sec:theorem}
+Let $x=(x_1,\ldots,x_N)$ be $N$ distinct points of the unit sphere $\Sph\subset\R^4$. Their \emph{harmonic energy} is
+\[
+ E(x)=\sum_{i<j}\frac1{|x_i-x_j|^2}=\sum_{i<j}\frac1{2-2t_{ij}},\qquad t_{ij}=\ip{x_i}{x_j}.
+\]
+The function $|x|^{-2}$ is, up to a factor, the fundamental solution of the Laplace equation in $\R^4$. So $E$ is the electrostatic energy of $N$ unit charges. A \emph{minimizer} is a configuration of $N$ distinct points whose energy is at most the energy of every other configuration of $N$ distinct points. The configuration $x$ is \emph{critical} if for every $i$ the vector $\sum_{j\ne i}|x_i-x_j|^{-4}x_j$ is a multiple of $x_i$; this says that the derivative of $E$ vanishes in all directions tangent to the spheres.
+
+From now on $N=11$. The table contains approximate coordinates of eleven points. The first five points lie on the great sphere on which the last coordinate is zero, and the other six points are three pairs of mirror images.
+\begin{center}
+\begin{tabular}{crrrr}
+\toprule
+Points & \multicolumn{4}{c}{Coordinates}\\
+\midrule
+$1$ & $1.000000000000$ & $0.000000000000$ & $0.000000000000$ & $0$\\
+$2$ & $0.204454030967$ & $-0.572648350007$ & $-0.793896981009$ & $0$\\
+$3$ & $0.037534199607$ & $0.999295343660$ & $0.000000000000$ & $0$\\
+$4$ & $0.329635517510$ & $0.162161623544$ & $0.930077434112$ & $0$\\
+$5$ & $-0.802319025204$ & $-0.018255183326$ & $-0.596616233502$ & $0$\\
+$6,7$ & $0.036946433900$ & $-0.755382624726$ & $0.262788742166$ & $\pm0.599144496991$\\
+$8,9$ & $0.222436360676$ & $0.291555630657$ & $-0.457910355427$ & $\pm0.809836703338$\\
+$10,11$ & $-0.639541758191$ & $0.181824347166$ & $0.425355742370$ & $\pm0.614002230240$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{theorem}\label{thm:main}
+There is a critical configuration $X^*$ of eleven distinct points of $\Sph$ whose coordinates differ from the numbers in the table by at most $10^{-11}$ and whose energy satisfies
+\[
+ 28.208956505018555\ \le\ E(X^*)\ \le\ 28.208956505018684 .
+\]
+Every configuration $x$ of eleven distinct points of $\Sph$ satisfies $E(x)\ge E(X^*)$. Equality holds if and only if an orthogonal map and a relabelling take $X^*$ to $x$.
+\end{theorem}
+\formal{\lean{HE.Harmonic11}, with the definitions \lean{HE.energy}, \lean{HE.Congruent}, \lean{HE.UniqueMinimizer}, \lean{HE.Critical} and \lean{HE.table11}, in \file{HE/Statement.lean}; the proof is \lean{HE.harmonic11} in \file{N11/Main.lean}. The same theorem in the language of Euclidean spaces is \lean{HarmonicEnergy11.minimal_energy_11_points} in \file{Showcase_WithProofs.lean}.}
+
+The theorem describes $X^*$ by approximate coordinates and by the equations that it satisfies. We do not know a simple formula for the coordinates. They determine $X^*$ up to an orthogonal map and a relabelling. The mirror symmetry is visible in the table, but the theorem does not state it, and the proof does not need it.
+
+\subsection*{The structure of the proof} We use the number
+\begin{equation}\label{ub}
+ \Us=28.20895651,
+\end{equation}
+which is slightly larger than the least energy.
+\begin{enumerate}
+\item[(1)] Section \ref{sec:minimizers} shows that a minimizer exists, that its energy is less than $\Us$, and that its inner products satisfy the \emph{balance equations}. A simple estimate gives $t_{ij}<0.608$.
+\item[(2)] Section \ref{sec:typed} treats the points in a few classes. Six inequalities for triples of points improve the range of the inner products to $[-0.95,0.42]$. They also restrict the graph $\Gamma$ of the pairs with $t_{ij}<-\frac12$: it has no triangle, no two points have three common neighbours, and every point has between one and four neighbours.
+\item[(3)] Section \ref{sec:graphs} shows that every such graph fits, after a relabelling, to one of $\NNroots$ \emph{roots}. A root determines a box, that is, an interval for every inner product.
+\item[(4)] Section \ref{sec:box} proves a lower bound for the energy of the minimizers in a box. The data of the bound form a \emph{certificate}. If the bound is at least $\Us$, then the box contains no minimizer.
+\item[(5)] Section \ref{sec:cover} covers the boxes of all roots with $\NNcert$ boxes with certificates, their relabellings, and the relabellings of one further box, the \emph{central box}. So every minimizer lies in the central box after a relabelling.
+\item[(6)] Section \ref{sec:local} shows that all minimizers in the central box have the same inner products, and proves Theorem \ref{thm:main}.
+\end{enumerate}
+
+Several steps contain finite checks. They are computations with natural numbers and integers that the kernel of Lean carries out itself. No compiled program and no floating-point number is part of the proof, and the proof uses only the three standard axioms of Lean (\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}). The numerical methods that found the certificates, the boxes and the order of the steps are not part of the proof either.
+\formal{\lean{HE.N11.Ty.typ} in \file{N11/TypedEnd.lean} is the result of the steps (1) and (2), \lean{HE.N11.Dag.root_cover} in \file{N11/Roots.lean} contains step (3), and \lean{HE.N11.harmonic11_of_cover} in \file{N11/Near.lean} derives the theorem from the covering of the boxes of the roots.}
+
+\section{Minimizers}\label{sec:minimizers}
+\begin{lemma}\label{lem:exists}
+There is a minimizer, and every minimizer satisfies $E(x)<\Us$.
+\end{lemma}
+\begin{proof}
+For a vector $u\in\R^3$ and $n=1+|u|^2$ the point $(\frac2n-1,\frac2nu)$ lies on $\Sph$. Eleven vectors $u$ with coordinates in $2^{-20}\Z$ give eleven points with rational coordinates. A finite check with rational numbers shows that they are distinct points of the sphere and that their energy is less than $\Us$; it is $28.2089565050217\ldots$
+
+Let $K$ be the set of all $x\in(\Sph)^{11}$ with $|x_i-x_j|^2\ge1/\Us$ for all $i\ne j$. It is compact, and $E$ is continuous on it. The rational configuration belongs to $K$, because every single term of its energy is less than $\Us$. So $E$ has a minimum on $K$, and this minimum is less than $\Us$. A configuration of distinct points outside $K$ has a term larger than $\Us$ in its energy. Hence the minimum on $K$ is the minimum over all configurations.
+\end{proof}
+\formal{\lean{HE.IsMinimizer}, \lean{HE.sep_of_energy_le} and \lean{HE.exists_minimizer} in \file{N11/Exist.lean}; \lean{HE.N11.Cover.up_energy} and \lean{HE.N11.Cover.ub} in \file{N11/Upper.lean}.}
+
+\begin{lemma}[Balance equations]\label{lem:balance}
+Every minimizer satisfies
+\begin{equation}\label{balance}
+ \sum_{j\ne i}\frac{t_{jk}-t_{ij}t_{ik}}{(1-t_{ij})^2}=0\qquad\text{for all }i\text{ and }k .
+\end{equation}
+Moreover, every minimizer is critical.
+\end{lemma}
+\begin{proof}
+Let $v$ be a unit vector orthogonal to $x_i$. We replace $x_i$ by $\cos\theta\,x_i+\sin\theta\,v$. For small $|\theta|$ the points are still distinct, and the energy has a minimum at $\theta=0$. Its derivative there is $\sum_{j\ne i}2\ip{x_j}v/(2-2t_{ij})^2$. So the vector $\sum_{j\ne i}(1-t_{ij})^{-2}x_j$ is orthogonal to every $v$ that is orthogonal to $x_i$. This means that $x$ is critical. For $v=x_k-t_{ik}x_i$ we have $\ip{x_j}v=t_{jk}-t_{ij}t_{ik}$, which gives \eqref{balance}.
+\end{proof}
+\formal{\lean{HE.first_variation}, \lean{HE.balance} and \lean{HE.critical_of_isMinimizer}, with \lean{HE.dt} for the inner product, in \file{N11/Critical.lean}.}
+
+\begin{proposition}\label{prop:range}
+Every minimizer satisfies $t_{ij}<0.608$ for all $i\ne j$.
+\end{proposition}
+\begin{proof}
+Let
+\[
+ g(t)=\tfrac1{2704}\bigl(1686+874\cdot2t+342\,(4t^2-1)+81\,(8t^3-4t)\bigr).
+\]
+Then
+\begin{equation}\label{lp}
+ 1-(2-2t)\,g(t)=\tfrac1{169}(9t^2+5t-1)^2 .
+\end{equation}
+So $g(t)\le1/(2-2t)$ for $t<1$. The difference $1/(2-2t)-g(t)=(9t^2+5t-1)^2/(169\,(2-2t))$ increases for $t\ge0.608$, and it is larger than $\frac5{23}$ at $t=0.608$.
+
+For $11$ points of the sphere the sums over all pairs $i,j$, with $i=j$ included, satisfy
+\begin{equation}\label{gegenbauer}
+ \sum_{i,j}t_{ij}\ge0,\qquad\sum_{i,j}\bigl(t_{ij}^2-\tfrac14\bigr)\ge0,\qquad\sum_{i,j}\bigl(t_{ij}^3-\tfrac12t_{ij}\bigr)\ge0 ,
+\end{equation}
+since the three kernels are Gram matrices. For $x,y\in\Sph$ and $t=\ip xy$ we have
+\begin{align*}
+ t^2-\tfrac14&=\sum_a\bigl(x_a^2-\tfrac14\bigr)\bigl(y_a^2-\tfrac14\bigr)+2\sum_{a<b}x_ax_b\,y_ay_b,\\
+ t^3-\tfrac12t&=\sum_a\bigl(x_a^3-\tfrac12x_a\bigr)\bigl(y_a^3-\tfrac12y_a\bigr)+3\sum_{a\ne b}\bigl(x_a^2x_b-\tfrac16x_b\bigr)\bigl(y_a^2y_b-\tfrac16y_b\bigr)+6\sum_{a<b<c}x_ax_bx_c\,y_ay_by_c ,
+\end{align*}
+where $a,b,c$ run over the four coordinates. Hence $\sum_{i,j}g(t_{ij})\ge121\cdot\frac{1686}{2704}$. The eleven terms with $i=j$ are $g(1)=\frac{4784}{2704}$. If one pair has $t_{ij}\ge0.608$, then
+\[
+ E(x)\ \ge\ \frac12\sum_{i\ne j}g(t_{ij})+\frac5{23}\ \ge\ \frac12\cdot\frac{121\cdot1686-11\cdot4784}{2704}+\frac5{23}\ >\ 28.2096\ >\ \Us ,
+\]
+and $x$ is not a minimizer.
+\end{proof}
+\formal{\lean{HE.N11.Ty.gl_eq}, \lean{HE.N11.Ty.gl_gap}, \lean{HE.N11.Ty.psd1}, \lean{HE.N11.Ty.psd2}, \lean{HE.N11.Ty.psd3} and \lean{HE.N11.Ty.range_lt} in \file{N11/TypedRange.lean}.}
+
+\section{Points in classes}\label{sec:typed}
+Let $x$ be a minimizer. We divide the eleven points into classes and look for a lower bound of the energy that uses only the classes and the intervals of the inner products. If the bound is larger than $\Us$, then no minimizer has inner products in these intervals.
+
+\subsection{The bound}\label{sec:typedbound}
+The \emph{type} $\tau(i,j)$ of an ordered pair of points consists of the classes of $x_i$ and $x_j$ and of the information whether $t_{ij}$ is smaller than $-\frac1{10}$ or not. For a real number $w$ and $u,v\in[-1,1]$ put
+\[
+ A=w-uv,\quad V=(1-u^2)(1-v^2),\quad Q_0=1,\quad Q_1=A,\quad Q_{k+1}=(2k+1)A\,Q_k-k^2V\,Q_{k-1}.
+\]
+Then $Q_k(u,v,w)=k!\,V^{k/2}P_k(A/\sqrt V)$ with the Legendre polynomial $P_k$. A certificate contains, for every type $\tau$, polynomials $\varphi_{\tau,k,q}$ and $\mu_\tau$ in one variable, and numbers $\gamma_k\ge0$. For a point $x_i$ and $j,l\ne i$ let
+\begin{equation}\label{typedS}
+ S_i(j,l)=\sum_{k=0}^K\gamma_k\,Q_k(t_{ij},t_{il},t_{jl})\sum_q\varphi_{\tau(i,j),k,q}(t_{ij})\,\varphi_{\tau(i,l),k,q}(t_{il}).
+\end{equation}
+
+\begin{lemma}\label{lem:typedpos}
+For every $i$ we have $\sum_{j,l\ne i}S_i(j,l)\ge0$.
+\end{lemma}
+\begin{proof}
+Let $\pi_ix_j=x_j-t_{ij}x_i$ be the projection of $x_j$ to the orthogonal complement of $x_i$, a space of dimension three. Then $t_{jl}-t_{ij}t_{il}=\ip{\pi_ix_j}{\pi_ix_l}$ and $1-t_{ij}^2=|\pi_ix_j|^2$. So $Q_k(t_{ij},t_{il},t_{jl})$ is the value of the kernel $k!\,|v|^k|w|^kP_k(\ip vw/(|v||w|))$ at the vectors $v=\pi_ix_j$ and $w=\pi_ix_l$ of $\R^3$. This kernel is positive semidefinite by the addition theorem for spherical harmonics. For fixed $k$ and $q$ the numbers $\varphi_{\tau(i,j),k,q}(t_{ij})$ depend only on $i$ and $j$. So the sum over $j,l$ is nonnegative for every $k$ and $q$.
+\end{proof}
+\formal{\lean{HE.N11.Ty.frame} and \lean{HE.N11.Ty.Sr_pos} in \file{N11/TypedForm.lean}. The kernels are positive semidefinite by \lean{CAP.Wsos.qV_quad_nonneg} in \file{CAP/Wsos/Legendre.lean} \cite{l4c}.}
+
+Let $m_{ij}=\mu_{\tau(i,j)}(t_{ij})$ and
+\[
+ B_i(j,k)=(t_{jk}-t_{ij}t_{ik})\,m_{ij}\,\frac{(1-t_{ij})^2}{(1-t_{ik})^2}\qquad(i,j,k\text{ distinct}).
+\]
+The balance equation \eqref{balance} for the pair $i,j$ contains the term with $t_{jj}-t_{ij}^2$, and it gives
+\begin{equation}\label{Bsum}
+ \sum_{k\ne i,j}B_i(j,k)=-(1-t_{ij}^2)\,m_{ij}.
+\end{equation}
+Let $a>0$, $b\ge0$ and $c$ be numbers, and let $\sigma_{ij;k}$ be numbers with $\sigma_{ij;k}=\sigma_{ji;k}$ and $\sum_{k\ne i,j}\sigma_{ij;k}=0$. We define
+\[
+ P_{ij;k}=c\,(1-t_{ij}^2)(m_{ij}+m_{ji})-b\,\bigl(S_i(j,j)+S_j(i,i)\bigr)+\sigma_{ij;k}
+\]
+and
+\begin{align*}
+ G_{ijk}={}&P_{ij;k}+P_{ik;j}+P_{jk;i}-18b\,\bigl(S_i(j,k)+S_j(i,k)+S_k(i,j)\bigr)\\
+ &+9c\,\bigl(B_i(j,k)+B_i(k,j)+B_j(i,k)+B_j(k,i)+B_k(i,j)+B_k(j,i)\bigr)\\
+ &+a\,\Bigl(\frac1{1-t_{ij}}+\frac1{1-t_{ik}}+\frac1{1-t_{jk}}\Bigr).
+\end{align*}
+
+\begin{proposition}\label{prop:typed}
+Let $x$ be a minimizer, and let $\Lambda_{ijk}$ be numbers with $\Lambda_{ijk}\le G_{ijk}$ for all distinct $i,j,k$. Then
+\[
+ \sum_{i,j,k\text{ distinct}}\Lambda_{ijk}\ \le\ 108\,a\,E(x).
+\]
+\end{proposition}
+\begin{proof}
+We add $G_{ijk}$ over all $11\cdot10\cdot9$ ordered triples. Every ordered pair has nine third points. The terms with $a$ give $3\cdot9\,a\sum_{i\ne j}(1-t_{ij})^{-1}=108\,a\,E(x)$. The terms with $c$ give $54c\sum_{i\ne j}(1-t_{ij}^2)m_{ij}$ from the $P_{ij;k}$ and, by \eqref{Bsum}, the negative of this number from the $B_i(j,k)$. The terms with $b$ give
+\[
+ -54b\sum_i\sum_{j\ne i}S_i(j,j)-54b\sum_i\sum_{\substack{j,k\ne i\\j\ne k}}S_i(j,k)=-54b\sum_i\sum_{j,l\ne i}S_i(j,l)\ \le\ 0
+\]
+by Lemma \ref{lem:typedpos}. The numbers $\sigma_{ij;k}$ have the sum zero.
+\end{proof}
+\formal{\lean{HE.N11.Ty.Bf_sum} and \lean{HE.N11.Ty.typed_sum} in \file{N11/TypedSum.lean}.}
+
+In the applications $\Lambda_{ijk}$ depends only on the classes of the three points, and $\sigma_{ij;k}$ is a polynomial in $t_{ij}$ that depends on the classes and on the side of $-\frac1{10}$. If the sum of the numbers $\Lambda_{ijk}$ is at least $108\,a\,\Us$, then the assumption that $x$ is a minimizer is wrong, by Lemma \ref{lem:exists}.
+
+\subsection{The inequality for a triple, verified at one point}\label{sec:typedkernel}
+A \emph{pattern} is a choice of three classes and of the three sides of $-\frac1{10}$. For every pattern the three inner products run through given intervals, and we have to prove $G_{ijk}\ge\lambda$ for a rational number $\lambda$. We write the inner products as $c_h+r_hy_h$ with $|y_h|\le1$ for $h=1,2,3$, and we put $q=(1-t_{ij})(1-t_{ik})(1-t_{jk})>0$. Then $q^2(G_{ijk}-\lambda)$ is a polynomial in $y_1,y_2,y_3$. The certificate contains sums of squares $s_0,\ldots,s_4$ of polynomials in $y_1,y_2,y_3$ with integer coefficients. Let
+\begin{equation}\label{typedres}
+ R=q^2\,(G_{ijk}-\lambda)-s_0-\sum_{h=1}^3(1-y_h^2)\,s_h-(1+2t_{ij}t_{ik}t_{jk}-t_{ij}^2-t_{ik}^2-t_{jk}^2)\,s_4 .
+\end{equation}
+The last factor is the determinant of a Gram matrix. All factors are nonnegative, so $q^2(G_{ijk}-\lambda)\ge R$. After multiplication by a common denominator $R$ has integer coefficients. They would be zero for an exact certificate. We do not expand $R$. The following lemma reads bounds for all coefficients from one value.
+
+\begin{lemma}\label{lem:digits}
+Let $F(y_1,y_2,y_3)$ be a polynomial with integer coefficients and of degree at most $g$. Let $k_1<k_2$ be integers such that the numbers $e_1+k_1e_2+k_2e_3$ are different for the different exponents $(e_1,e_2,e_3)$ with $e_1+e_2+e_3\le g$. Let the sum of the absolute values of the coefficients of $F$ be less than $2^{W-1}$. If
+\[
+ F\bigl(2^W,2^{Wk_1},2^{Wk_2}\bigr)=\sum_{n=0}^{k_2g}d_n2^{Wn}\qquad\text{with integers }|d_n|\le2^d<2^{W-1},
+\]
+then every coefficient of $F$ has absolute value at most $2^d$, and $|F|\le(k_2g+1)\,2^d$ on $[-1,1]^3$.
+\end{lemma}
+\begin{proof}
+The value of $F$ is the sum of its coefficients times $2^{Wn}$ with $n=e_1+k_1e_2+k_2e_3$. Different monomials belong to different $n\le k_2g$. An integer has only one representation $\sum_nd_n2^{Wn}$ with $|d_n|<2^{W-1}$, because the lowest digit is determined modulo $2^W$ and then the others follow. So the numbers $d_n$ are the coefficients of $F$, or zero.
+\end{proof}
+
+The kernel of Lean computes the value of $R$ at such a point from the expression \eqref{typedres}, without expanding it. It also computes a bound for the degree and for the sum of the absolute values of the coefficients, from the same expression, and it checks that all digits are small. This proves $q^2(G_{ijk}-\lambda)\ge-(k_2g+1)2^d$ on the cube. Since $q$ has a positive lower bound on the box, we obtain $G_{ijk}\ge\Lambda$ with a slightly smaller number $\Lambda$. The exponents $(g,k_1,k_2)$ are $(12,79,91)$, $(14,106,120)$ or $(16,137,153)$, and $W$ is between $224$ and $295$.
+\formal{\lean{HE.N11.Ty.patOk} in \file{N11/TypedKernel.lean} is the test for one pattern; \lean{HE.N11.Ty.coeff_small} and \lean{HE.N11.Ty.patOk_sound} in \file{N11/TypedSound.lean}; \lean{HE.N11.Ty.pat_bound} and \lean{HE.N11.Ty.typed_false} in \file{N11/TypedMain.lean}; \lean{HE.N11.Ty.typed_tab} in \file{N11/TypedTab.lean}.}
+
+\subsection{Six certificates}\label{sec:six}
+The table describes the six applications. The column ``classes'' contains the numbers of points in the classes. The assumption is about the inner products between or inside these classes; the other inner products are only in the general interval of the fourth column. The degree $K$ is the one in \eqref{typedS}. The last column is the difference between the lower bound for the energy and $\Us$.
+\begin{center}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{cclcccc}
+\toprule
+& Classes & Assumption & Interval & $K$ & Patterns & Difference\\
+\midrule
+$1$ & $2,9$ & $t_{12}\le-0.95$ & $[-1,0.608]$ & $4$ & $13$ & $0.0050$\\
+$2$ & $2,9$ & $t_{12}\ge0.45$ & $[-1,0.608]$ & $3$ & $13$ & $0.0293$\\
+$3$ & $2,9$ & $t_{12}\ge0.42$ & $[-0.95,0.45]$ & $3$ & $13$ & $0.0042$\\
+$4$ & $1,10$ & $t_{1j}\ge-\frac12$ for all $j$ & $[-1,0.608]$ & $5$ & $10$ & $0.0302$\\
+$5$ & $1,5,5$ & $t_{1j}\le-\frac12$, $t_{jk}\ge-\frac12$ $(2\le j<k\le6)$ & $[-1,0.608]$ & $3$ & $32$ & $0.0564$\\
+$6$ & $2,3,6$ & \eqref{ktass} & $[-0.95,0.42]$ & $4$ & $40$ & $0.0019$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the last case the assumption is
+\begin{equation}\label{ktass}
+ t_{ij}\le-\tfrac12\ (i\le2,\ 3\le j\le5),\qquad t_{12}\ge-0.185,\qquad t_{34},t_{35},t_{45}\ge-0.296 .
+\end{equation}
+The $121$ patterns are $121$ finite checks. For each certificate a few further checks compare the tables of types and intervals and the sum of the numbers $\Lambda_{ijk}$. The conclusion is that no minimizer satisfies the assumption of any of the six cases, in any order of the points.
+\formal{The theorems \lean{no} in the files \file{N11/Typed/Pr095Fin.lean}, \file{N11/Typed/Pr045Fin.lean}, \file{N11/Typed/Pr042Fin.lean}, \file{N11/Typed/Dg0Fin.lean}, \file{N11/Typed/Dg5Fin.lean} and \file{N11/Typed/KtFin.lean}, in the order of the table. The checks of the patterns are in the other files of the same folder.}
+
+\begin{theorem}\label{thm:typ}
+Let $x$ be a minimizer. Then $-0.95\le t_{ij}\le0.42$ for all $i\ne j$. The graph $\Gamma$ on the eleven points with an edge for every pair with $t_{ij}<-\frac12$ has the following properties.
+\begin{enumerate}
+\item[(a)] It has no triangle.
+\item[(b)] No two points have three common neighbours.
+\item[(c)] Every point has at least one and at most four neighbours.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Proposition \ref{prop:range} gives $t_{ij}\in[-1,0.608]$. The first two certificates give $t_{ij}\in[-0.95,0.45]$, and then the third one gives $t_{ij}\le0.42$.
+
+(a) If $t_{12},t_{13},t_{23}<-\frac12$, then $|x_1+x_2+x_3|^2=3+2(t_{12}+t_{13}+t_{23})<0$, which is impossible.
+
+(c) The fourth certificate says that every point has a neighbour. If $x_1$ has the neighbours $x_2,\ldots,x_6$, then every two of these have $t_{jk}\ge-\frac12$ by (a). The fifth certificate excludes this.
+
+(b) Suppose that $x_1$ and $x_2$ have the common neighbours $x_3,x_4,x_5$. The Cauchy--Schwarz inequality for $x_3+x_4+x_5$ and $x_1+x_2$ gives
+\[
+ 9<\ip{x_3+x_4+x_5}{x_1+x_2}^2\le(3+6\cdot0.42)(2+2t_{12}),
+\]
+so $t_{12}>-0.185$. The same inequality for $x_3+x_4$ and $x_1+x_2$ gives $4<(2+2t_{34})(2+2\cdot0.42)$, so $t_{34}>-0.296$, and in the same way for $t_{35}$ and $t_{45}$. This is \eqref{ktass}, which the last certificate excludes.
+\end{proof}
+\formal{\lean{HE.N11.Ty.rng}, \lean{HE.N11.Ty.no_tri}, \lean{HE.N11.Ty.deg_pos}, \lean{HE.N11.Ty.deg_le}, \lean{HE.N11.Ty.cs3}, \lean{HE.N11.Ty.cs2}, \lean{HE.N11.Ty.no_k23} and \lean{HE.N11.Ty.typ} in \file{N11/TypedEnd.lean}; the statement is \lean{HE.N11.Dag.Typ} in \file{N11/Roots.lean}, with \lean{HE.N11.Dag.Gr} in \file{N11/RootSound.lean}.}
+
+\section{The graphs and the roots}\label{sec:graphs}
+Call a graph on eleven points \emph{admissible} if it has the properties (a), (b) and (c) of Theorem \ref{thm:typ}. A \emph{root} is a pair $(P,W)$ of disjoint sets of pairs of the numbers $1,\ldots,11$. The pairs in $P$ are the \emph{edges} of the root, and the pairs in $W$ are the \emph{undetermined} pairs. A graph \emph{fits} to the root if there is an order of its points such that all pairs in $P$ are edges and all edges are in $P\cup W$. The \emph{box} of the root consists of the configurations with
+\begin{equation}\label{rootbox}
+ t_{ij}\in\begin{cases}[-0.95,-0.5]&\text{for }ij\in P,\\[1pt][-0.95,0.42]&\text{for }ij\in W,\\[1pt][-0.5,0.42]&\text{for all other pairs.}\end{cases}
+\end{equation}
+(The ends are rounded outwards to multiples of $2^{-23}$.) If the graph $\Gamma$ of a minimizer fits to a root, then the minimizer lies in the box of the root after a relabelling, by Theorem \ref{thm:typ}.
+
+\begin{theorem}\label{thm:roots}
+Every admissible graph fits to one of $\NNroots$ roots.
+\end{theorem}
+\begin{proof}
+Let $\Gamma$ be an admissible graph. For $n=1,\ldots,10$ there is a table $T_n$ of graphs on $n$ points. The numbers of graphs are
+\begin{center}
+\begin{tabular}{c|cccccccccc}
+$n$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$ & $10$\\
+\midrule
+graphs in $T_n$ & $1$ & $2$ & $3$ & $7$ & $13$ & $31$ & $75$ & $236$ & $829$ & $3\,799$
+\end{tabular}
+\end{center}
+We show by induction on $n$ that every subgraph that $\Gamma$ induces on $n$ of its points is isomorphic to a graph in $T_n$. This is clear for $n=1$. Let $V$ be a set of $n+1$ points of $\Gamma$. We choose a point $v\in V$ that has the least number of neighbours in $V$. By induction the graph on $V\setminus\{v\}$ is isomorphic to a graph $H$ in $T_n$. Let $S$ be the set of the points of $H$ that are neighbours of $v$. A binary tree of decisions goes through the points of $H$: at every node one point is put into $S$ or not. At every leaf of the tree the certificate has one of the following entries.
+\begin{enumerate}
+\item[(1)] Two points of $S$ are neighbours. With $v$ they form a triangle.
+\item[(2)] Two points of $S$ have two common neighbours in $H$. With $v$ they have three.
+\item[(3)] A point of $S$ has four neighbours in $H$. With $v$ it has five.
+\item[(4)] Three points of $S$ are neighbours of a point $u$ of $H$. Then $u$ and $v$ have three common neighbours.
+\item[(5)] The set $S$ has more elements than some point of $V\setminus\{v\}$ has neighbours in $V$. This contradicts the choice of $v$.
+\item[(6)] In the last step, $S$ is empty. This contradicts the property (c).
+\item[(7)] All points are decided, and the certificate names a graph in $T_{n+1}$ and a relabelling that takes $H$ with the new point $v$ to this graph.
+\end{enumerate}
+So the graph on $V$ is isomorphic to a graph in $T_{n+1}$. In the last step, from $n=10$ to $n=11$, the entry (7) names a root and a relabelling such that the new graph fits to the root.
+\end{proof}
+\formal{\lean{HE.N11.Dag.Enum.roots} in \file{N11/Enum/Main.lean}. The program for the trees is \lean{HE.N11.Dag.go} in \file{N11/RootKernel.lean}; the induction is \lean{HE.N11.Dag.lev_one}, \lean{HE.N11.Dag.lev_succ} and \lean{HE.N11.Dag.lev_roots} in \file{N11/RootSound.lean}; the boxes \eqref{rootbox} are in \lean{HE.N11.Dag.root_cover} in \file{N11/Roots.lean}.}
+
+The finite check for a graph $H$ in $T_n$ goes through its tree. In the kernel a graph is one natural number: the pair $ab$ has the binary digit with the number $s_a+s_b$, where $(s_1,\ldots,s_{11})=(0,1,4,13,28,33,47,54,64,70,72)$ are the marks of a Golomb ruler. The differences of the marks are distinct. So the sums $s_a+s_b$ of different marks are distinct, too, and the binary digit determines the pair. A relabelling moves the binary digits, and the comparison of two graphs is the comparison of two numbers.
+
+The proof only needs that every admissible graph fits to a root. It does not need that the graphs in the tables are not isomorphic to each other, that they satisfy (a) and (b), or that the number of graphs is correct. This simplifies the check.
+
+\section{A lower bound for the energy in a box}\label{sec:box}
+In this section a \emph{box} is given by intervals $[a_{ij}-h_{ij},a_{ij}+h_{ij}]\subset[-1,1]$ for the $55$ pairs $i<j$, where $a_{ij}$ and $h_{ij}\ge0$ are multiples of $2^{-23}$. A configuration $x$ lies in the box if its inner products lie in the intervals. We then write
+\begin{equation}\label{boxvar}
+ t_{ij}=a_{ij}+h_{ij}z_{ij},\qquad|z_{ij}|\le1,\qquad p_{ij}=\frac1{1-t_{ij}},
+\end{equation}
+so that $E(x)=\frac12\sum_{i<j}p_{ij}$. In contrast to Section \ref{sec:typed}, every pair and every triple of the eleven points has its own inequality here.
+
+\subsection{Forms at a root and the labelled bound}
+For a point $x_i$ let $w^i_{jk}=t_{jk}-t_{ij}t_{ik}$. This is the inner product of the projections of $x_j$ and $x_k$ to $x_i^\perp$, and it is zero if $j=i$ or $k=i$.
+
+\begin{lemma}\label{lem:forms}
+Let $x$ be a minimizer and $i$ one of its points. For all real numbers $u_j$ and $m_k$ the following sums over all points $j$ and $k$ satisfy
+\begin{gather*}
+ \sum_{j,k}u_ju_k\ge0,\qquad\sum_{j,k}u_ju_k\,w^i_{jk}\ge0,\qquad\sum_{j,k}u_ju_k\bigl(3(w^i_{jk})^2-w^i_{jj}w^i_{kk}\bigr)\ge0,\\
+ \sum_{j,k\ne i}\bigl(m_k\,p_{ij}^2+m_j\,p_{ik}^2\bigr)w^i_{jk}=0 .
+\end{gather*}
+\end{lemma}
+\begin{proof}
+The first sum is $(\sum_ju_j)^2$. Let $y_j$ be the projection of $x_j$ to $x_i^\perp$. The second sum is $|\sum_ju_jy_j|^2$. Let $Y_j=y_jy_j^T-\frac13|y_j|^2I$, a matrix of order three with trace zero, where $x_i^\perp$ is identified with $\R^3$. Then $3\tr(Y_jY_k)=3\ip{y_j}{y_k}^2-|y_j|^2|y_k|^2$, and the third sum is $3|\sum_ju_jY_j|^2$. The balance equations \eqref{balance} say that $\sum_{j\ne i}p_{ij}^2w^i_{jk}=0$ for every $k$. We multiply by $m_k$ and add over $k$. The other half of the last sum follows by symmetry.
+\end{proof}
+\formal{\lean{HE.rootA_nonneg}, \lean{HE.rootC_nonneg}, \lean{HE.rootD_nonneg} and \lean{HE.rootB_sum} in \file{N11/Rooted.lean}.}
+
+\begin{proposition}\label{prop:labelled}
+Let $S_i(j,k)=S_i(k,j)$ be numbers with $\sum_{j,k}S_i(j,k)\ge0$ for every $i$. Let $P^k_{ij}=P^k_{ji}$, $K_{ijk}$ and $c_{ij}$ be numbers such that
+\begin{equation}\label{tri}
+ 2\bigl(S_i(j,k)+S_j(i,k)+S_k(i,j)\bigr)\ \le\ P^k_{ij}+P^j_{ik}+P^i_{jk}+K_{ijk}\qquad(i<j<k)
+\end{equation}
+and
+\begin{equation}\label{pair}
+ c_{ij}+\sum_{k\ne i,j}P^k_{ij}+S_i(j,j)+2S_i(i,j)+S_j(i,i)+2S_j(j,i)\ \le\ \tfrac12p_{ij}\qquad(i<j).
+\end{equation}
+Then
+\begin{equation}\label{lowerbound}
+ E(x)\ \ge\ \sum_{i<j}c_{ij}-\sum_{i<j<k}K_{ijk}-\sum_iS_i(i,i).
+\end{equation}
+\end{proposition}
+\begin{proof}
+We sort the terms of $0\le\sum_i\sum_{j,k}S_i(j,k)$ by the set $\{i,j,k\}$. The sets with one element give $\sum_iS_i(i,i)$. The set $\{i,j\}$ gives $S_i(j,j)+2S_i(i,j)+S_j(i,i)+2S_j(j,i)$. A set with three elements gives the left-hand side of \eqref{tri}. We insert \eqref{tri}, collect the numbers $P^k_{ij}$ for each pair, and insert \eqref{pair}.
+\end{proof}
+\formal{\lean{HE.labelled_bound} in \file{N11/Rooted.lean} and, with the constants $K_{ijk}$ and a scale, \lean{HE.labelled_scaled} in \file{N11/BoxSum.lean}.}
+
+\subsection{The functions of a certificate}\label{sec:boxfunctions}
+We use the four forms of Lemma \ref{lem:forms} with functions of the box variables. For every root $i$ let
+\begin{equation}\label{boxS}
+\begin{aligned}
+ S_i(j,k)={}&\sum_qu^q_ju^q_k+\sum_qv^q_jv^q_k\,w^i_{jk}+\sum_qr^q_jr^q_k\bigl(3(w^i_{jk})^2-w^i_{jj}w^i_{kk}\bigr)\\
+ &+\bigl(m_{ik}\,p_{ij}^2+m_{ij}\,p_{ik}^2\bigr)w^i_{jk},
+\end{aligned}
+\end{equation}
+where the last term is omitted if $j=i$ or $k=i$. Here $u^q_i$ and $r^q_j$ are constants, $u^q_j=(\alpha+\alpha'z_{ij})z_{ij}$ for $j\ne i$, $v^q_j=\alpha+\alpha'z_{ij}$ and $m_{ij}=\alpha+\alpha'z_{ij}$, with other numbers $\alpha,\alpha'$ in every place. The certificate contains these numbers. Each of the first three sums has at most $64$ terms. Lemma \ref{lem:forms} gives $\sum_{j,k}S_i(j,k)\ge0$ for a minimizer.
+
+\emph{The inequality for a triple.} Fix $i<j<k$. We write $t_1,t_2,t_3$, $z_1,z_2,z_3$ and $p_1,p_2,p_3$ for the numbers that belong to the pairs $ij$, $ik$, $jk$. The left-hand side of \eqref{tri} contains the factors $p_r^2$ only in the terms with the numbers $m$. For the pair $ij$ these terms are
+\[
+ 2p_{ij}^2\bigl(m_{ik}w^i_{jk}+m_{jk}w^j_{ik}\bigr)=2p_{ij}\bigl(m_{ik}t_{ik}+m_{jk}t_{jk}\bigr)+2p_{ij}^2(m_{ik}-m_{jk})(t_{jk}-t_{ik}),
+\]
+because $p_{ij}(1-t_{ij})=1$. To the left-hand side of \eqref{tri} we add the following functions, which are nonnegative in the box:
+\begin{itemize}
+\item squares of polynomials of degree two in $z_1,z_2,z_3$;
+\item $1-z_r^2$ times squares of polynomials of degree one;
+\item a nonnegative constant times the determinant $1+2t_1t_2t_3-t_1^2-t_2^2-t_3^2$ of a Gram matrix;
+\item squares $(p_rM_0+M_1+(1-t_r)M_2)^2$, where $M_0,M_1,M_2$ are polynomials of degree one in the two other variables;
+\item $h_r^2(1-z_r^2)(p_rM_0+M_1)^2$ with $M_0,M_1$ as before.
+\end{itemize}
+With $p_r(1-t_r)=1$ and $h_r^2z_r^2=(1-a_r-(1-t_r))^2$ the sum takes the form
+\begin{equation}\label{tripoly}
+ F=f_0+\sum_{r=1}^3\bigl(p_rf_1^r+p_r^2f_2^r\bigr),
+\end{equation}
+where $f_0$ is a polynomial of degree at most four in $z_1,z_2,z_3$, and $f_1^r$ and $f_2^r$ are polynomials of degree at most two in the two variables different from $z_r$. In a good certificate they are close to functions of single variables. Precisely, $f_0$ has a constant term, the $12$ \emph{pure} monomials $z_r,z_r^2,z_r^3,z_r^4$, and $22$ mixed monomials. If the coefficients of the mixed monomials are at most $\varepsilon_0$ in absolute value, and the coefficients of the five nonconstant monomials of every $f_1^r$ and every $f_2^r$ at most $\varepsilon_1$ and $\varepsilon_2$, then
+\[
+ F\ \le\ f_0(0)+22\varepsilon_0+\sum_{r=1}^3\Bigl(\text{pure part of }f_0\text{ in }z_r+p_r\bigl(f_1^r(0)+5\varepsilon_1\bigr)+p_r^2\bigl(f_2^r(0)+5\varepsilon_2\bigr)\Bigr).
+\]
+This is \eqref{tri}: the constant is $K_{ijk}$, and the three terms of the sum are $P^k_{ij}$, $P^j_{ik}$ and $P^i_{jk}$. So these numbers are defined by the coefficients, and no inequality in three variables is left.
+
+\emph{The inequality for a pair.} In \eqref{pair} all terms are functions of the one variable $z=z_{ij}$. After multiplication by $(1-t_{ij})^2$ the difference of the two sides is a polynomial of degree at most six in $z\in[-1,1]$. The certificate contains a polynomial $A$ of degree three and a polynomial $B$ of degree two such that
+\begin{equation}\label{pairsos}
+ (1-t_{ij})^2\,\bigl(\text{right-hand side}-\text{left-hand side of \eqref{pair}}\bigr)=A(z)^2+(1-z^2)B(z)^2+\varrho+R(z),
+\end{equation}
+where $\varrho>0$ and the seven coefficients of $R$ have absolute value at most $\varrho/8$.
+\formal{\lean{HE.N11.Box.pair_spec} in \file{N11/BoxInv.lean} transforms the squares with $p_r$; \lean{HE.N11.Box.poly9_pos} in \file{N11/BoxPoly.lean}, \lean{HE.N11.Box.tri_spec} in \file{N11/BoxTriple.lean} and \lean{HE.N11.Box.pair_test} in \file{N11/BoxPair.lean}.}
+
+\subsection{What the kernel computes}\label{sec:boxkernel}
+All numbers of the certificate are integers with respect to fixed scales; the energy has the scale $2^{142}$. A polynomial in $z_1,z_2,z_3$ is represented by one natural number, its value at
+\[
+ z_1=2^{192},\qquad z_2=2^{11\cdot192},\qquad z_3=2^{15\cdot192}\qquad\text{modulo }2^{61\cdot192} .
+\]
+The monomial $z_1^{e_1}z_2^{e_2}z_3^{e_3}$ belongs to the digit with the number $e_1+11e_2+15e_3$ to the base $2^{192}$. For $e_1+e_2+e_3\le4$ these $35$ numbers are different and at most $60$. Sums and products of polynomials are sums and products of numbers modulo $2^{61\cdot192}$, and a negative number is represented by its complement. As in Lemma \ref{lem:digits}, the digits determine the coefficients, because a bound below $2^{191}$ for all coefficients is known in advance from the sizes of the data.
+
+The Gram matrices of the columns $u^q$, $v^q$, $r^q$ are computed with a few products of long numbers. The check of one certificate consists of
+\begin{itemize}
+\item seven comparisons for each of the $165$ triples: the mixed coefficients of $f_0$ are at most $\varepsilon_0$, and the coefficients of the nonconstant monomials of the $f_1^r$ and $f_2^r$ are at most $\varepsilon_1$ and $\varepsilon_2$, where $\varepsilon_0,\varepsilon_1,\varepsilon_2$ are powers of two;
+\item one comparison for each of the $55$ pairs, for the seven coefficients of $R$ in \eqref{pairsos}, with polynomials in one variable that are represented in the same way with digits of $256$ bits;
+\item one inequality between integers: the right-hand side of \eqref{lowerbound} is at least the number $\beta$ that the certificate claims;
+\item simple tests of the sizes of the data.
+\end{itemize}
+The comparison for the $22$ mixed coefficients tests all of them at once. The program adds an offset to the digits and tests that no binary digits remain at forbidden places.
+\formal{The program is \lean{HE.N11.Box.check0} with \lean{HE.N11.Box.triOk}, \lean{HE.N11.Box.pairOk}, \lean{HE.N11.Box.totOk} and \lean{HE.N11.Box.parOk} in \file{N11/BoxKernel.lean}. The connection between numbers and polynomials is \lean{HE.N11.Box.Den} in \file{N11/BoxRep.lean}, with \lean{HE.N11.Box.gram_spec} in \file{N11/BoxGram.lean} and \lean{HE.N11.Box.roots_den} in \file{N11/BoxTriple.lean}.}
+
+\subsection{Forms of the whole configuration}\label{sec:global}
+Some boxes need a stronger bound. Let $T=(t_{pq})$ be the Gram matrix of the eleven points, with $t_{pp}=1$.
+
+\begin{lemma}\label{lem:global}
+For every real matrix $W$ of order $11$ and every symmetric matrix $M$ of order $11$ we have
+\begin{equation}\label{global}
+ 4\tr(W^TTWT)-(\tr WT)^2+(\tr MT)^2\ \ge\ 0 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $X$ be the matrix with the rows $x_1,\ldots,x_{11}$, so that $T=XX^T$, and let $Z=X^TWX$. This is a matrix of order four with $\tr(Z^TZ)=\tr(W^TTWT)$ and $\tr Z=\tr WT$. The Cauchy--Schwarz inequality gives $(\tr Z)^2\le4\tr(Z^TZ)$.
+\end{proof}
+
+We add up to $66$ expressions \eqref{global} with other matrices $W$ and $M$. The sum is a quadratic form $\sum\zeta_{pq,rs}t_{pq}t_{rs}$ in the entries of $T$. Its terms with $t_{pq}$, $t_{pq}^2$ or $t_{pq}t_{pr}$ depend on one pair or one triple. We add them to the left-hand sides of \eqref{pair} and \eqref{tri}, and the constant terms to the sum of the constants. The products $t_{pq}t_{rs}$ for pairs without a common point do not fit into these inequalities. In a good certificate their coefficients are small. The check verifies $|\zeta_{pq,rs}|\le\varepsilon_3$ for them, and since $|t_{pq}t_{rs}|\le1$ they cost at most a constant times $\varepsilon_3$.
+\formal{\lean{HE.N11.Box.frob_ge}, \lean{HE.N11.Box.quad_split} and \lean{HE.N11.Box.quad_le} in \file{N11/FormSum.lean}, \lean{HE.N11.Box.ZG_eq} in \file{N11/FormRow.lean}; the program is \lean{HE.N11.Box.check1} in \file{N11/FormKernel.lean}.}
+
+A certificate of this kind can also contain a number $\rho\ge0$. Then the inequality \eqref{pair} is proved with the additional term $\rho(t_{ij}-a_{ij})^2$ on the left-hand side. The result of this section is the following theorem.
+
+\begin{theorem}\label{thm:box}
+Suppose that the check accepts a certificate for a box with the numbers $\beta$ and $\rho$. Then every minimizer $x$ in the box satisfies
+\[
+ E(x)\ \ge\ \beta+\rho\sum_{i<j}(t_{ij}-a_{ij})^2 .
+\]
+In particular, a box contains no minimizer if it has a certificate with $\beta\ge\Us$.
+\end{theorem}
+\formal{\lean{HE.N11.Box.box_energy} in \file{N11/Box.lean} for certificates without global forms, where $\rho=0$; \lean{HE.N11.Box.form_bound} in \file{N11/FormBound.lean} for certificates with global forms; \lean{HE.N11.Cover.cov0} and \lean{HE.N11.Cover.cov1} in \file{N11/FormCov.lean} for the last statement.}
+
+The data of a certificate are natural numbers with about $\NNsize$ kilobytes in total. The kernel needs between one and three seconds for a certificate.
+
+\section{The covering of the roots}\label{sec:cover}
+\subsection{The rules}
+The \emph{central box} $C_0$ is a box around the configuration in the table of Section \ref{sec:theorem}, with another order of the points; the centres of its intervals agree with the inner products of this configuration up to about $10^{-6}$. Its half-widths are slightly smaller than $\frac1{50}$. We call a box \emph{covered} if every minimizer in the box lies in $C_0$ after a relabelling. Four rules produce covered boxes.
+
+\begin{lemma}\label{lem:rules}
+\begin{enumerate}
+\item[(a)] A box is covered if it has a certificate with $\beta\ge\Us$.
+\item[(b)] The box $C_0$ is covered.
+\item[(c)] If $B$ is covered, then every box $B'$ that a relabelling of the points maps into $B$ is covered.
+\item[(d)] Let $B_1$ and $B_2$ be covered, and let $e$ be a pair such that the lower end of the interval of $B_2$ at $e$ is not larger than the upper end of the interval of $B_1$ at $e$. Let $B$ be the box that has at $e$ the interval from the lower end of $B_1$ to the upper end of $B_2$, and at every other pair the intersection of the intervals of $B_1$ and $B_2$. Then $B$ is covered, and so is every smaller box.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+In (a) the box contains no minimizer, by Theorem \ref{thm:box}. The statement (b) is clear. For (c) let $x$ be a minimizer in $B'$. The relabelled configuration is a minimizer in $B$, so it lies in $C_0$ after another relabelling. For (d) let $x$ be a minimizer in $B$. If its inner product at $e$ is not larger than the upper end of $B_1$, then $x$ lies in $B_1$. Otherwise it is larger than the lower end of $B_2$, and $x$ lies in $B_2$.
+\end{proof}
+\formal{\lean{HE.N11.Cover.Cov}, \lean{HE.N11.Cover.Cov.cert}, \lean{HE.N11.Cover.Cov.self}, \lean{HE.N11.Cover.Cov.perm}, \lean{HE.N11.Cover.Cov.join} and \lean{HE.N11.Cover.Cov.mono} in \file{N11/Cover.lean}. The property ``lies in $C_0$ after a relabelling'' is \lean{HE.N11.PC} in \file{N11/Near.lean}.}
+
+\subsection{Covering programs}
+A \emph{covering program} is a list of boxes. The first boxes are the \emph{sources}. For them the rules (a) and (b) are used, or they are covered by another program. Every other box comes with an instruction: it is the result of the rule (c) for an earlier box and a relabelling, or of the rule (d) for two earlier boxes and a pair. Finally, for every root of a group the program names a box of the list that contains the box of the root. By induction along the list, all boxes are covered, and so are the boxes of the roots.
+
+The kernel checks every instruction. A box is one natural number with two digits for each of the $55$ pairs. The rules only compare ends of intervals, and one subtraction of two long numbers compares all ends of two boxes at once. For the sources the kernel compares the box in the list with the box in the certificate.
+\formal{The program is in \file{N11/CoverKernel.lean}; \lean{HE.N11.Dag.join_sound}, \lean{HE.N11.Dag.move_sound}, \lean{HE.N11.Dag.run_sound} and \lean{HE.N11.Dag.goals_roots} in \file{N11/CoverSound.lean}; the sources are collected with \lean{HE.N11.Dag.Got} in \file{N11/CoverSrc.lean}.}
+
+According to the original proof \cite{liehr} there are $17\,554$ admissible graphs up to isomorphism. The proof here does not use this number, but it explains the size of the tables. The roots form three groups.
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+Group & Graphs & Roots & Sources & Joins & Relabellings\\
+\midrule
+First group & $17\,268$ & $\NNfirst$ & $\NNfirstsrc$ & $\NNfirstjoin$ & $\NNfirstperm$\\
+Middle group & $206$ & $206$ & $\NNmidsrc$ & $\NNmidjoin$ & $\NNmidperm$\\
+Valley & $80$ & $80$ & $\NNvalsrc$ & $\NNvaljoin$ & $\NNvalperm$\\
+\midrule
+Divided sources & & & $\NNsplitsrc$ & $\NNsplitjoin$ & $\NNsplitperm$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{First group.} For most graphs one certificate is sufficient for the whole box of the graph. Many graphs differ only in a few edges, and one box with undetermined pairs contains the configurations of all of them. So $17\,268$ graphs need only $\NNfirst$ roots; $\NNfirstfree$ of these roots have undetermined pairs.
+
+\emph{Middle group.} For $206$ graphs no single certificate was found. The intervals of some pairs are divided, and this leads to a tree of boxes for every graph. Many boxes of these trees are relabellings of other boxes, or of parts of them, and need no certificate.
+
+\emph{Valley.} The configuration $X^*$ belongs to the last group. The graphs of this group belong to the configurations of low energy. They have the longest trees and need most of the certificates. One of the graphs is the cycle of length eleven; there the boxes occur in orbits of eleven rotations, and one box of an orbit is sufficient. Some boxes contain $X^*$ or come close to it. For them we go back to $X^*$ in three stages: around the centre of $C_0$ there are nested boxes with the half-widths $0.12$, $0.06$ and about $0.02$, and in every stage the region outside the next smaller box is divided into \emph{slabs}, in which one inner product has at least the distance of the next half-width from the centre. The slabs contain no minimizer. Up to relabelling $\NNslab$ slabs are sufficient. The last box in this chain is $C_0$ itself. It is one of the sources in the table.
+
+\emph{Divided sources.} For $\NNsplitpar$ sources of the valley no certificate was found. They were divided further, and a separate covering program derives them from their parts.
+
+In total there are $\NNcert$ certificates, including the one for the central box in Section \ref{sec:central}. Of these, $\NNcertB$ contain forms of the whole configuration (Section \ref{sec:global}).
+
+\begin{theorem}\label{thm:cover}
+Every minimizer of eleven points lies in the central box $C_0$ after a relabelling.
+\end{theorem}
+\begin{proof}
+The kernel checks the covering programs of the groups and the certificates of the sources. So the boxes of all roots are covered. By Theorems \ref{thm:typ} and \ref{thm:roots} every minimizer lies in the box of a root after a relabelling.
+\end{proof}
+\formal{\lean{HE.N11.Dag.First.roots} in \file{N11/First/Main.lean}, \lean{HE.N11.Dag.Middle.roots} in \file{N11/Middle/Main.lean}, \lean{HE.N11.Dag.Valley.roots} in \file{N11/Valley/Main.lean} and \lean{HE.N11.Dag.Split.nodes} in \file{N11/Split/Main.lean}. The certificates are in the folder \file{N11/Cert}. The conclusion is \lean{HE.N11.Dag.root_cover} in \file{N11/Roots.lean}.}
+
+\section{The central box}\label{sec:local}
+\subsection{Closeness to the centre}\label{sec:central}
+The central box has a certificate with $\beta\ge28.208955$ and $\rho=\frac1{32}$. Let $x$ be a minimizer in $C_0$, and let $a_{ij}$ be the centre of the interval at the pair $ij$. Since $E(x)<\Us$, Theorem \ref{thm:box} gives
+\[
+ \sum_{i<j}(t_{ij}-a_{ij})^2\ \le\ 32\,(28.20895651-28.208955)\ <\ 4.84\cdot10^{-5}.
+\]
+From now on let $c_{ij}$ be the more precise table of the inner products that the local theorem uses. A finite check shows $|a_{ij}-c_{ij}|\le10^{-6}$. With $(t-c)^2\le2(t-a)^2+2(a-c)^2$ we obtain
+\begin{equation}\label{ball}
+ \sum_{i<j}(t_{ij}-c_{ij})^2\ \le\ 2\cdot4.84\cdot10^{-5}+55\cdot2\cdot10^{-12}\ <\ \bigl(\tfrac1{50}\bigr)^2 .
+\end{equation}
+\formal{\lean{HE.N11.Cert.central_tgt}, \lean{HE.N11.Cert.central_near}, \lean{HE.N11.Cert.central_cc} and \lean{HE.N11.Cert.central_ball} in \file{N11/Cert/CentralCov.lean}; the certificate is in \file{N11/Cert/Central.lean}. The condition \eqref{ball} for all minimizers is \lean{HE.L11.Near11} in \file{HE/ElevenEnd.lean}.}
+
+\subsection{The balance equations near the centre}
+The rest of the proof uses only the balance equations \eqref{balance}. Let $t=(t_{ij})$ be a symmetric matrix of order $11$ with $t_{ii}=1$ and $t_{ij}\ne1$ for $i\ne j$ that satisfies \eqref{balance} for all $i\ne k$. Let $p_{ij}=1/(1-t_{ij})$. For numbers $\kappa_{ik}$, $i\ne k$, we multiply the equation for $i,k$ by $\kappa_{ik}$ and add all of them. The terms with $j=k$ are $\kappa_{ik}p_{ik}^2(1-t_{ik}^2)=\kappa_{ik}(2p_{ik}-1)$. For $j\ne k$ we use
+\[
+ p_{ij}^2(t_{jk}-t_{ij}t_{ik})=p_{ij}^2(t_{jk}-t_{ik})+p_{ij}t_{ik}.
+\]
+We collect the terms with $p_{ij}$ for every pair and obtain
+\begin{equation}\label{base}
+ \sum_{i<j}\Bigl((\kappa_{ij}+\kappa_{ji})(2p_{ij}-1)+p_{ij}^2U_{ij}(t)+p_{ij}V_{ij}(t)\Bigr)=0
+\end{equation}
+with the linear functions
+\[
+ U_{ij}(t)=\sum_{k\ne i,j}(\kappa_{ik}-\kappa_{jk})(t_{jk}-t_{ik}),\qquad V_{ij}(t)=\sum_{k\ne i,j}(\kappa_{ik}t_{ik}+\kappa_{jk}t_{jk}).
+\]
+Now let $t=c+\xi$. We consider $\xi=(\xi_{ij})_{i<j}$ as a vector of $\R^{55}$ with the Euclidean norm $|\xi|$. Let $P_{ij}=1/(1-c_{ij})$, so that $p_{ij}=P_{ij}/(1-P_{ij}\xi_{ij})$. The Taylor expansion of \eqref{base} is
+\begin{equation}\label{master}
+ g(\kappa)+\ip{L(\kappa)}\xi+\ip\xi{A(\kappa)\xi}+\sum_{i<j}\xi_{ij}^2\,C_{ij}(\kappa,\xi)=0
+\end{equation}
+with a constant $g(\kappa)$, a vector $L(\kappa)$ and a symmetric matrix $A(\kappa)$, all linear in $\kappa$. The last term is the cubic remainder. For $|P_{ij}\xi_{ij}|\le\frac1{30}$ the fractions in it are bounded by
+\[
+ \frac1{1-v}\le\frac{26}{25},\qquad\frac{4-3v}{(1-v)^2}\le\frac{43}{10},\qquad\frac{3-2v}{(1-v)^2}\le\frac{161}{50}\qquad(|v|\le\tfrac1{30}),
+\]
+so $|C_{ij}(\kappa,\xi)|$ is at most a linear function of the numbers $|\xi_e|$ with explicit coefficients.
+\formal{\lean{HE.L11.base}, \lean{HE.L11.expand} and \lean{HE.L11.master} in \file{HE/ElevenForm.lean}; \lean{HE.L11.frac_bounds} and \lean{HE.L11.cK_le} in \file{HE/ElevenBlock.lean}.}
+
+\subsection{The rows of multipliers}
+The equations \eqref{balance} are $110$ linear conditions on $\xi$ up to terms of higher order. They determine $\xi$, but in two directions they do so only weakly, because there are two directions in which the energy grows only slowly near $X^*$. Therefore these directions are treated separately. Let $S_1,S_2\in\R^{55}$ be two vectors, approximately orthonormal, that span these directions. The certificate contains $57$ rows of multipliers: a row $\kappa^e$ for every pair $e$ and two rows $\mu^1,\mu^2$. All multipliers have absolute value at most $64$, and
+\[
+ L(\kappa^e)\approx\delta_e-\sum_{m=1}^2S_{m,e}S_m,\qquad L(\mu^m)\approx S_m,
+\]
+where $\delta_e$ is the unit vector of the pair $e$. We write
+\[
+ \xi=w+\sum_{m=1}^2y_mS_m,\qquad y_m=\ip\xi{S_m},\qquad r=|\xi|,\quad W=|w|,\quad Y=|y| .
+\]
+The vectors $S_m$ satisfy $|y_1S_1+y_2S_2|\le|y|$ for all $y\in\R^2$. It follows that $Y\le r$, $W\le r$ and $r\le W+Y$. The exact linear parts would give $\ip{L(\kappa^e)}\xi=w_e$ and $\ip{L(\mu^m)}\xi=y_m$.
+
+\begin{lemma}\label{lem:contraction}
+If $r\le\frac1{50}$, then
+\begin{align}
+ W&\le4.8\cdot10^{-10}+10^{-9}r+22W^2+16.5\,WY+2.12\,Y^2+r^2(56W+12.7\,Y),\label{Wineq}\\
+ Y&\le10^{-12}+10^{-9}r+310\,W^2+356\,WY+10^{-4}Y^2+r^2(930W+545\,Y).\label{Yineq}
+\end{align}
+\end{lemma}
+\begin{proof}
+We have $P_{ij}\le\frac53$, so $|P_{ij}\xi_{ij}|\le\frac1{30}$. The equations \eqref{master} for the $55$ rows $\kappa^e$ express the vector $w$ by four parts, and \eqref{Wineq} is the triangle inequality in $\R^{55}$. The parts are the vector of the constants $g(\kappa^e)$, the error of the linear parts, the quadratic part, and the remainder. In the quadratic part we insert $\xi=w+\sum_my_mS_m$. The terms with $S_m$ are bounded with the Cauchy--Schwarz inequality and the sums of squares of the vectors $A(\kappa^e)S_m$ and of the numbers $\ip{S_m}{A(\kappa^e)S_l}$. For the terms $\ip w{A(\kappa^e)w}$ we use a weight. Let $|A_e|$ be the matrix of the absolute values of the entries of $A(\kappa^e)$, and let $G$ be a vector with positive entries such that
+\begin{equation}\label{schur}
+ \sum_e|A_e|\bigl(|A_e|G\bigr)\ \le\ 22^2\,G\qquad\text{in every coordinate.}
+\end{equation}
+The Cauchy--Schwarz inequality gives $(A(\kappa^e)w)_f^2\le(|A_e|G)_f\,\bigl(|A_e|(w_g^2/G_g)_g\bigr)_f$ for every coordinate $f$. The sum over $f$ and $e$ is at most $22^2|w|^2$ by \eqref{schur}. So $\sum_e\ip w{A(\kappa^e)w}^2\le22^2|w|^4$. The remainder is estimated in the same way. The two rows $\mu^m$ give \eqref{Yineq}.
+\end{proof}
+The numbers in \eqref{Wineq} and \eqref{Yineq} are upper bounds for sums of squares, or numbers in inequalities like \eqref{schur}. The kernel checks these inequalities with integers. They are the only finite checks of this subsection.
+\formal{\lean{HE.L11.Bnd} and \lean{HE.L11.Bnd.le} in \file{HE/ElevenBlock.lean}, \lean{HE.L11.Op_sq_le_wt} in \file{HE/ElevenBound.lean}. The list of the finite facts is \lean{HE.L11.Crt} in \file{HE/ElevenLocal.lean}, and \lean{HE.L11.crt} in \file{HE/ElevenCrt.lean} proves it with the checks in \file{HE/ElevenChk1.lean}, \file{HE/ElevenChk2.lean} and \file{HE/ElevenChk3.lean}.}
+
+The small coefficient $10^{-4}$ of $Y^2$ in \eqref{Yineq} is important. It says that the cubic terms of the energy in the two weak directions are very small, and it makes the following argument possible on a ball of radius $\frac1{50}$.
+
+\begin{proposition}\label{prop:near}
+Let $t$ satisfy the balance equations, $t_{ii}=1$ and $|t-c|\le\frac1{50}$. Then $|t_{ij}-c_{ij}|\le5\cdot10^{-10}$ for all $i\ne j$, and there is an explicit table $\zeta$ with $|t_{ij}-c_{ij}-\zeta_{ij}|\le5\cdot10^{-16}$.
+\end{proposition}
+\begin{proof}
+Suppose first that $10^{-6}\le r\le\frac1{50}$. Let $a=W/r$ and $b=Y/r$. Then $a,b\in[0,1]$ and $a+b\ge1$. We divide \eqref{Wineq} by $r$ and use $r\le\frac1{50}$ and $b\le1$:
+\[
+ a\ \le\ 0.000481+0.44a^2+0.33a+0.0424+0.0224a+0.00508 .
+\]
+The difference of the two sides is a convex function of $a$, and it is negative for $a=\frac2{25}$ and $a=1$. Hence $a<\frac2{25}$. Now \eqref{Yineq} gives in the same way
+\[
+ b\ \le\ 0.000002+6.2a^2+7.12a+0.000002+0.372a+0.218\ <\ 0.86,
+\]
+so $a+b<1$, a contradiction.
+
+Let now $r<10^{-6}$. Then $W^2,WY,Y^2\le10^{-6}r$, and \eqref{Wineq} and \eqref{Yineq} give
+\[
+ r\ \le\ W+Y\ \le\ 4.81\cdot10^{-10}+10^{-3}r ,
+\]
+so $r\le4.9\cdot10^{-10}$. This is the first assertion. With this bound the quadratic terms and the remainders in \eqref{master} are smaller than $4\cdot10^{-16}$ and the errors of the linear parts are smaller than $10^{-17}$. So $\xi_e=w_e+\sum_mS_{m,e}y_m$ differs from
+\[
+ \zeta_e=-g(\kappa^e)-\sum_{m=1}^2S_{m,e}\,g(\mu^m)
+\]
+by at most $5\cdot10^{-16}$.
+\end{proof}
+\formal{\lean{HE.L11.scalar_far}, \lean{HE.L11.scalar_near} and \lean{HE.L11.Crt.near} in \file{HE/ElevenLocal.lean}.}
+
+\begin{proposition}\label{prop:unique}
+There is at most one matrix $t$ with the properties in Proposition \ref{prop:near}.
+\end{proposition}
+\begin{proof}
+Let $t$ and $t'$ be two such matrices, $d=t-t'$ and $M=\max|d_{ij}|$. We subtract the equations \eqref{base} for $t'$ from those for $t$, for one of the $57$ rows. By Proposition \ref{prop:near} both matrices are so close to $c$ that every coefficient of the resulting linear equation for $d$ differs from the coefficient of $L(\kappa)$ only slightly. The estimate is explicit: with $|p_{ij}-P_{ij}|\le2\cdot10^{-9}$, $|\kappa_{ik}|\le64$, $|U_{ij}(d)|\le2304M$ and $|V_{ij}(d)|\le1152M$ the error is at most $M/2000$ for every pair. Together with the error of the linear parts this gives
+\[
+ |\ip d{\delta_e-\textstyle\sum_mS_{m,e}S_m}|\le\tfrac3{100}M\quad\text{for every pair }e,\qquad|\ip d{S_m}|\le\tfrac3{100}M\quad(m=1,2).
+\]
+Since $|S_{m,e}|\le1$, it follows that $|d_e|\le\frac9{100}M$ for every pair $e$. So $M\le\frac9{100}M$, and $M=0$.
+\end{proof}
+\formal{\lean{HE.L11.pair_err}, \lean{HE.L11.Crt.row} and \lean{HE.L11.Crt.unique} in \file{HE/ElevenUnique.lean}.}
+
+\subsection{The proof of the theorem}
+Let $\hat t$ be the table of the numbers $c_{ij}+\zeta_{ij}$, rounded to multiples of $2^{-62}$. The error is at most $10^{-17}$, which is a finite check.
+
+\begin{proof}[Proof of Theorem \ref{thm:main}]
+By Lemma \ref{lem:exists} there is a minimizer. By Theorem \ref{thm:cover} and \eqref{ball} we can relabel it such that its Gram matrix $t$ satisfies $|t-c|\le\frac1{50}$. Let $y$ be the relabelled minimizer. Proposition \ref{prop:near} gives
+\begin{equation}\label{table}
+ |t_{ij}-\hat t_{ij}|\le5.1\cdot10^{-16}\qquad\text{for all }i,j .
+\end{equation}
+
+\emph{The energy.} The function $1/(2-2t)$ is increasing. We add its values at $\hat t_{ij}\mp5.1\cdot10^{-16}$ with integer division and obtain the bounds for the energy in Theorem \ref{thm:main}.
+
+\emph{The coordinates.} The certificate contains four combinations $Y_a=\sum_if_{ai}y_i$ with $\sum_i|f_{ai}|\le3$. The numbers $\sum_{i,j}f_{ai}f_{bj}\hat t_{ij}$ differ from the entries of the unit matrix by at most $4\cdot10^{-15}$. By \eqref{table} the inner products $\ip{Y_a}{Y_b}$ differ from them by at most $10^{-14}$. The orthogonalization of Gram and Schmidt gives an orthonormal basis $e_1,\ldots,e_4$ of $\R^4$; by induction $|e_a-Y_a|\le6^{a-1}\cdot10^{-14}\le2.16\cdot10^{-12}$. In particular the points $y_i$ span $\R^4$. The coordinate $\ip{y_j}{e_a}$ differs from $\sum_if_{ai}t_{ij}$ by at most $2.16\cdot10^{-12}$, this number differs from $\sum_if_{ai}\hat t_{ij}$ by at most $3\cdot5.1\cdot10^{-16}$, and the last number differs from the entry of the table in Section \ref{sec:theorem} by at most $6\cdot10^{-13}$, which is again a finite check. The sum is less than $10^{-11}$. So an orthogonal map and a relabelling take $y$ to a configuration $X^*$ whose coordinates are as in the theorem. It is a minimizer, and by Lemma \ref{lem:balance} it is critical.
+
+\emph{Uniqueness.} Let $z$ be a configuration of eleven distinct points with $E(z)=E(X^*)$. Then $z$ is a minimizer, too. As before, a relabelling $z'$ of $z$ has a Gram matrix in the ball of radius $\frac1{50}$ around $c$. By Proposition \ref{prop:unique} it is equal to the Gram matrix of $y$. Since the points $y_i$ span $\R^4$, there is an orthogonal map that takes $y_i$ to $z'_i$ for every $i$. So an orthogonal map and a relabelling take $X^*$ to $z$. Conversely, these operations do not change the energy.
+\end{proof}
+\formal{\lean{HE.L11.TT_near}, \lean{HE.L11.in_ball}, \lean{HE.L11.energy_bounds} and \lean{HE.L11.gr_near} in \file{HE/ElevenEnd.lean}, \lean{HE.L11.gs}, \lean{HE.L11.exists_frame} and \lean{HE.L11.congr_of_gram} in \file{HE/ElevenFrame.lean}. The theorem follows with \lean{HE.L11.harmonic11_of} in \file{HE/Eleven.lean} and \lean{HE.N11.harmonic11_of_cover} in \file{N11/Near.lean}.}
+
+The energy itself occurs only in the bounds for the boxes. In the last step the balance equations are sufficient: near the centre they have only one solution, a minimizer exists and satisfies them, and so this solution is the minimizer.
+
+\section{Relation to the original proof}\label{sec:differences}
+Theorem \ref{thm:main} and its first proof are due to Lukas Liehr \cite{liehr}. The plan of the proof is the plan of the original one: the balance equations with multipliers inside a three-point bound, the bounds for points in classes, the graph of the pairs with inner product below $-\frac12$, one inequality for every triple and every pair of labelled points on a box, the covering of all graphs by boxes, and a separate argument near the minimizer. Semidefinite bounds for triples of points go back to Bachoc and Vallentin \cite{bv}; Cohn and Woo used them for energies \cite{cw}. The original proof has $38\,064$ stored certificates with $5.4$ gigabytes for its boxes, and independent programs verify them with interval arithmetic. For a proof in Lean this is too large, and most of the following differences reduce the size.
+\begin{itemize}
+\item \emph{The number of boxes.} The proof here has $\NNcert$ certificates instead of $38\,064$. In the original first group every graph has its own bound; here $\NNfirst$ roots with undetermined pairs replace the $17\,268$ graphs. In the middle group and in the valley the boxes that a relabelling maps into other boxes, or into parts of them, are not computed again. In the middle group $2\,032$ of $3\,390$ boxes remain; $782$ of them were divided further, which gives the $\NNmidsrc$ sources in the table. In the valley the original trees have $58\,776$ boxes; relabellings, which the original proof uses for four of the $80$ graphs, leave $\NNvalsrc$ sources here.
+\item \emph{The form of a certificate.} The original bounds use eight families of nonnegative forms and the balance equations. Here most certificates use only the forms of degree at most two at a root, the squares for a triple and the balance multipliers of degree one, and the forms of the whole configuration occur only where they are necessary. The size of a certificate is about $\NNsize$ kilobytes.
+\item \emph{Exact arithmetic.} The original programs check the inequalities for triples and pairs with interval arithmetic. Here the kernel computes with integers, and the inequality for a triple is an identity up to small coefficients. The certificates were computed again for this purpose, with a small distance to $\Us$ for the rounding.
+\item \emph{The range of the inner products.} The bound $t_{ij}<0.608$ of the original proof comes from a linear program with a marked pair. The polynomial in \eqref{lp} has simple coefficients and one exact square.
+\item \emph{The bounds with classes.} The six cases are the same as in the original proof, with the same six assumptions. The certificates were computed anew, and one evaluation at a point with large integer coordinates replaces the expansion of the polynomials.
+\item \emph{The graphs.} The original proof lists all $39\,060$ graphs without triangles and with degrees between one and four, and verifies the list with canonical forms and a counting identity for orbits; $17\,554$ of these graphs satisfy the condition (b). Theorem \ref{thm:roots} needs neither canonical forms nor numbers of graphs, because it only shows that every graph fits to a root.
+\item \emph{The neighbourhood of the minimizer.} The original proof uses three regions around $X^*$, a polynomial of degree four below the energy, and separate bounds with the regions as conditions. Here the slabs lead back to one box of half-width $\frac1{50}$, one certificate with a penalty gives the inequality \eqref{ball}, and the balance equations alone give the uniqueness. No expansion of the energy is necessary.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{bv} C. Bachoc and F. Vallentin, New upper bounds for kissing numbers from semidefinite programming, \emph{J. Amer. Math. Soc.} \textbf{21} (2008), 909--924.
+\bibitem{cw} H. Cohn and J. Woo, Three-point bounds for energy minimization, \emph{J. Amer. Math. Soc.} \textbf{25} (2012), 929--958. \href{https://arxiv.org/abs/1103.0485}{arXiv:1103.0485}.
+\bibitem{liehr} L. Liehr, \emph{HarmonicEnergy}, case of eleven points, December 2026, revision \texttt{dd7c50a}. \url{https://github.com/lukasliehr/HarmonicEnergy}.
+\bibitem{l4c} L. Liehr, \emph{Lean4CAP}, a library for computer-assisted proofs in Lean, revision \texttt{6fd1338}. We use its positive definite polynomials on the sphere, its sums over triples of points and its representation of polynomials by long numbers.
+\end{thebibliography}
+\end{document}
